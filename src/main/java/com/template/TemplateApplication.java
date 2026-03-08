@@ -123,7 +123,7 @@ public class TemplateApplication {
         TimeZone.setDefault(TimeZone.getTimeZone(zoneId));
     }
 
-    // MySql에서만 동작
+    // MySql/MariaDB 에서만 동작
     private static void setDbTimeZone(JdbcClient client, ZoneId zoneId) {
         client.sql("SET time_zone = '%s'".formatted(getZoneOffset(zoneId))).update();
     }

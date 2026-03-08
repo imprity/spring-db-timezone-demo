@@ -1,8 +1,0 @@
-services:
-  db:
-    image: mariadb:11
-    ports:
-      - "42100:3306"
-    environment:
-      MARIADB_ROOT_PASSWORD: test
-      MARIADB_DATABASE: test
