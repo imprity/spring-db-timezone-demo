@@ -33,6 +33,13 @@ public class TemplateApplication {
     // 저장할 시각, 이 기계의 timezone기준 2020년 1월 1일 0시
     private static final LocalDateTime timeToSave = LocalDateTime.of(2020, Month.JANUARY, 1, 0, 0);
 
+    // // 저장할 시각, 이 기계의 timezone기준 2020년 12월 31일 23시 59분
+    // private static final LocalDateTime timeToSave = LocalDateTime.of(2020, Month.DECEMBER, 31, 23, 59);
+
+    private static ZoneId AUCKLAND = ZoneId.of("Pacific/Auckland"); // 뉴질랜드 오클랜드
+    private static ZoneId KOLKATA = ZoneId.of("Asia/Kolkata");  // 인도 콜카타
+    private static ZoneId HONOLULU = ZoneId.of("Pacific/Honolulu"); // 하와이 호놀룰루
+
     @Entity
     @Table(name = "times")
     @Getter
@@ -107,7 +114,17 @@ public class TemplateApplication {
         client.sql("SET time_zone = '%s'".formatted(getZoneOffset(zoneId))).update();
     }
 
-    private static void logEntity(TimeEntity entity) {
+    private static LocalDateTime localDateTimeToUTC(LocalDateTime ldt) {
+        ZonedDateTime ldtZoned = ldt.atZone(ZoneId.systemDefault());
+
+        ZonedDateTime utcZoned = ldtZoned.withZoneSameInstant(ZoneId.of("UTC"));
+
+        return utcZoned.toLocalDateTime();
+    }
+
+    private static void logEntity(TimeEntity entity, String name) {
+        System.out.println("================================");
+        System.out.println(name);
         System.out.println("================================");
         System.out.println("Instant:        " + entity.getTInstant());
         System.out.println("LocalDate:      " + entity.getTLocalDate());
@@ -125,7 +142,21 @@ public class TemplateApplication {
     @Component
     @RequiredArgsConstructor
     @Order(1)
-    public class SenarioOne implements ApplicationRunner {
+    public static class PrintTimes implements ApplicationRunner {
+        public void run(ApplicationArguments args) throws Exception {
+            setServerTimeZone(AUCKLAND);
+
+            System.out.println("================================");
+            System.out.println("TIME TO SAVE (Auckland): " + timeToSave);
+            System.out.println("TIME TO SAVE (UTC)     : " + localDateTimeToUTC(timeToSave));
+            System.out.println("================================");
+        }
+    }
+
+    @Component
+    @RequiredArgsConstructor
+    @Order(2)
+    public static class SenarioOne implements ApplicationRunner {
         // 시나리오 1
         //
         // 1. 뉴질랜드의 오클랜드 서버가 2020년 1월 1일 0시를 인도 콜카타에 있는 DB에 저장합니다.
@@ -142,15 +173,15 @@ public class TemplateApplication {
 
         @Transactional
         public void run(ApplicationArguments args) throws Exception {
-            ZoneId auckland = ZoneId.of("Pacific/Auckland");
-            ZoneId kolkata = ZoneId.of("Asia/Kolkata");
-            ZoneId honolulu = ZoneId.of("Pacific/Honolulu");
+            System.out.println("==========");
+            System.out.println("SENARIO 1");
+            System.out.println("==========");
 
             JdbcClient client = JdbcClient.create(template);
 
             // 1. 뉴질랜드의 오클랜드 서버가 2020년 1월 1일 0시를 인도 콜카타에 있는 DB에 저장합니다.
-            setServerTimeZone(auckland);
-            setDbTimeZone(client, kolkata);
+            setServerTimeZone(AUCKLAND);
+            setDbTimeZone(client, KOLKATA);
 
             TimeEntity entity = TimeEntity.create(timeToSave);
 
@@ -159,22 +190,22 @@ public class TemplateApplication {
             // 2. 뉴질랜드 서버가 인도 DB를 읽습니다.
             em.clear();
             entity = timeRepo.findById(entity.getId()).get();
-            logEntity(entity);
+            logEntity(entity, "SERVER: auckland, DB: kolkata");
 
             // 3. 서버를 하와이 호놀룰루로 옮깁니다.
-            setServerTimeZone(honolulu);
+            setServerTimeZone(HONOLULU);
 
             // 4. DB를 다시 읽습니다.
             em.clear();
             entity = timeRepo.findById(entity.getId()).get();
-            logEntity(entity);
+            logEntity(entity, "SERVER: honolulu, DB: kolkata");
         }
     }
 
     @Component
     @RequiredArgsConstructor
-    @Order(2)
-    public class SenarioTwo implements ApplicationRunner {
+    @Order(3)
+    public static class SenarioTwo implements ApplicationRunner {
         // 시나리오 2
         //
         // 1. 뉴질랜드의 오클랜드 서버가 2020년 1월 1일 0시를 인도 콜카타에 있는 DB에 저장합니다.
@@ -191,15 +222,15 @@ public class TemplateApplication {
 
         @Transactional
         public void run(ApplicationArguments args) throws Exception {
-            ZoneId auckland = ZoneId.of("Pacific/Auckland");
-            ZoneId kolkata = ZoneId.of("Asia/Kolkata");
-            ZoneId honolulu = ZoneId.of("Pacific/Honolulu");
+            System.out.println("==========");
+            System.out.println("SENARIO 2");
+            System.out.println("==========");
 
             JdbcClient client = JdbcClient.create(template);
 
             // 1. 뉴질랜드의 오클랜드 서버가 2020년 1월 1일 0시를 인도 콜카타에 있는 DB에 저장합니다.
-            setServerTimeZone(auckland);
-            setDbTimeZone(client, kolkata);
+            setServerTimeZone(AUCKLAND);
+            setDbTimeZone(client, KOLKATA);
 
             TimeEntity entity = TimeEntity.create(timeToSave);
 
@@ -208,15 +239,15 @@ public class TemplateApplication {
             // 2. 뉴질랜드 서버가 인도 DB를 읽습니다.
             em.clear();
             entity = timeRepo.findById(entity.getId()).get();
-            logEntity(entity);
+            logEntity(entity, "SERVER: auckland, DB: kolkata");
 
             // 3. DB를 하와이 호놀룰루로 옮깁니다.
-            setDbTimeZone(client, honolulu);
+            setDbTimeZone(client, HONOLULU);
 
             // 4. DB를 다시 읽습니다.
             em.clear();
             entity = timeRepo.findById(entity.getId()).get();
-            logEntity(entity);
+            logEntity(entity, "SERVER: auckland, DB: honolulu");
         }
     }
 
