@@ -1,8 +1,7 @@
 package com.template;
 
-import jakarta.persistence.*;
-import lombok.*;
-
+import java.sql.Connection;
+import java.sql.ResultSet;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -18,6 +17,8 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.TimeZone;
 
+import javax.sql.DataSource;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
@@ -27,6 +28,19 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 @SpringBootApplication
 public class TemplateApplication {
@@ -143,13 +157,31 @@ public class TemplateApplication {
     @RequiredArgsConstructor
     @Order(1)
     public static class PrintTimes implements ApplicationRunner {
+        private final DataSource dataSource;
+
         public void run(ApplicationArguments args) throws Exception {
+            System.out.println("================================");
+            System.out.println("TABLE SCHEMA");
+            logTableSchema(dataSource);
+            System.out.println("================================");
+
             setServerTimeZone(AUCKLAND);
 
             System.out.println("================================");
             System.out.println("TIME TO SAVE (Auckland): " + timeToSave);
             System.out.println("TIME TO SAVE (UTC)     : " + localDateTimeToUTC(timeToSave));
             System.out.println("================================");
+        }
+
+        private void logTableSchema(DataSource dataSource) throws Exception {
+            try (Connection conn = dataSource.getConnection()) {
+                ResultSet rs = conn.getMetaData().getColumns(null, null, "times", null);
+                while (rs.next()) {
+                    System.out.printf("%-20s %s%n",
+                        rs.getString("COLUMN_NAME"),
+                        rs.getString("TYPE_NAME"));
+                }
+            }
         }
     }
 
