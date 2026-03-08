@@ -35,19 +35,8 @@ dependencies {
     implementation 'at.favre.lib:bcrypt:0.10.2'
 
     implementation 'com.h2database:h2'
-}
 
-sourceSets {
-    main {
-        java {
-            srcDirs = [project.findProperty('javaSource') ?: 'src/main/java']
-            // exclude = [project.findProperty('javaExclude') ?: '']
-        }
-        resources {
-            srcDirs = [project.findProperty('resourceSource') ?: 'src/main/resources']
-            // exclude = [project.findProperty('resourceExclude') ?: '']
-        }
-    }
+    developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 }
 
 tasks.named('test') {
