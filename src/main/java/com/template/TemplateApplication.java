@@ -205,9 +205,9 @@ public class TemplateApplication {
 
         @Transactional
         public void run(ApplicationArguments args) throws Exception {
-            System.out.println("==========");
-            System.out.println("SENARIO 1");
-            System.out.println("==========");
+            System.out.println("============");
+            System.out.println("SCENARIO 1");
+            System.out.println("============");
 
             JdbcClient client = JdbcClient.create(template);
 
@@ -254,9 +254,9 @@ public class TemplateApplication {
 
         @Transactional
         public void run(ApplicationArguments args) throws Exception {
-            System.out.println("==========");
-            System.out.println("SENARIO 2");
-            System.out.println("==========");
+            System.out.println("============");
+            System.out.println("SCENARIO 2");
+            System.out.println("============");
 
             JdbcClient client = JdbcClient.create(template);
 
